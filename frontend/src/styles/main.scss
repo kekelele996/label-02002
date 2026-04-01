@@ -1,0 +1,192 @@
+@use './variables.scss' as *;
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  font-size: $font-size-base;
+  color: $text-primary;
+  background-color: $bg-color;
+}
+
+// 卡片样式
+.card {
+  background-color: $card-bg-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-md;
+  padding-bottom: $spacing-md;
+  border-bottom: 1px solid $border-color-light;
+  
+  h3 {
+    margin: 0;
+    font-size: $font-size-lg;
+    font-weight: 500;
+    color: $text-primary;
+  }
+}
+
+// 统计卡片
+.stat-card {
+  background-color: $card-bg-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow-light;
+  padding: $spacing-lg;
+  text-align: center;
+  transition: transform 0.3s, box-shadow 0.3s;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $box-shadow;
+  }
+  
+  .stat-value {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: $spacing-sm;
+  }
+  
+  .stat-label {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
+  
+  &.income .stat-value {
+    color: $income-color;
+  }
+  
+  &.expense .stat-value {
+    color: $expense-color;
+  }
+  
+  &.balance .stat-value {
+    color: $primary-color;
+  }
+}
+
+// 筛选区域
+.filter-section {
+  background-color: $card-bg-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow-light;
+  padding: $spacing-md $spacing-lg;
+  margin-bottom: $spacing-md;
+  
+  .el-form-item {
+    margin-bottom: 0;
+  }
+}
+
+// 表格样式
+.table-container {
+  background-color: $card-bg-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  padding: $spacing-lg;
+}
+
+// 金额样式
+.amount {
+  font-weight: 600;
+  
+  &.income {
+    color: $income-color;
+  }
+  
+  &.expense {
+    color: $expense-color;
+  }
+}
+
+// 类型标签
+.type-tag {
+  &.income {
+    background-color: rgba($income-color, 0.1);
+    color: $income-color;
+    border-color: rgba($income-color, 0.2);
+  }
+  
+  &.expense {
+    background-color: rgba($expense-color, 0.1);
+    color: $expense-color;
+    border-color: rgba($expense-color, 0.2);
+  }
+}
+
+// 页面标题
+.page-header {
+  margin-bottom: $spacing-lg;
+  
+  h2 {
+    margin: 0 0 $spacing-sm 0;
+    font-size: $font-size-xl;
+    font-weight: 500;
+    color: $text-primary;
+  }
+  
+  p {
+    margin: 0;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+  }
+}
+
+// 图表容器
+.chart-container {
+  background-color: $card-bg-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  padding: $spacing-lg;
+  
+  .chart-title {
+    font-size: $font-size-md;
+    font-weight: 500;
+    color: $text-primary;
+    margin-bottom: $spacing-md;
+  }
+}
+
+// 空状态
+.empty-state {
+  text-align: center;
+  padding: $spacing-xl * 2;
+  color: $text-secondary;
+  
+  .el-icon {
+    font-size: 48px;
+    margin-bottom: $spacing-md;
+    color: $text-placeholder;
+  }
+  
+  p {
+    margin: 0;
+  }
+}
+
+// 响应式
+@media (max-width: 768px) {
+  .card {
+    padding: $spacing-md;
+  }
+  
+  .stat-card {
+    padding: $spacing-md;
+    
+    .stat-value {
+      font-size: 24px;
+    }
+  }
+}
