@@ -90,6 +90,20 @@
         <url-pattern>/api/export</url-pattern>
     </servlet-mapping>
 
+    <!-- Budget Servlet -->
+    <servlet>
+        <servlet-name>BudgetServlet</servlet-name>
+        <servlet-class>com.expense.servlet.BudgetServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>BudgetServlet</servlet-name>
+        <url-pattern>/api/budgets</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>BudgetServlet</servlet-name>
+        <url-pattern>/api/budgets/execution</url-pattern>
+    </servlet-mapping>
+
     <!-- Session Configuration -->
     <session-config>
         <session-timeout>30</session-timeout>
