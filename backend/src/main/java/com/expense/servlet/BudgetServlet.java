@@ -1,0 +1,148 @@
+package com.expense.servlet;
+
+import com.expense.entity.Budget;
+import com.expense.service.BudgetService;
+import com.expense.util.JsonUtil;
+import com.expense.util.NotFoundException;
+import com.expense.util.ResponseUtil;
+import com.expense.util.ValidationException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+public class BudgetServlet extends HttpServlet {
+    private static final Logger logger = LoggerFactory.getLogger(BudgetServlet.class);
+    private final BudgetService budgetService = BudgetService.getInstance();
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        try {
+            String pathInfo = request.getPathInfo();
+            String id = request.getParameter("id");
+            String yearMonth = request.getParameter("yearMonth");
+
+            if (id != null && !id.trim().isEmpty()) {
+                Budget budget = budgetService.getBudget(id);
+                ResponseUtil.success(response, budget);
+            } else if (yearMonth != null && !yearMonth.trim().isEmpty()) {
+                List<Budget> budgets = budgetService.getBudgetsByMonth(yearMonth);
+                ResponseUtil.success(response, budgets);
+            } else {
+                List<Budget> budgets = budgetService.getAllBudgets();
+                ResponseUtil.success(response, budgets);
+            }
+        } catch (NotFoundException e) {
+            ResponseUtil.notFound(response, e.getMessage());
+        } catch (ValidationException e) {
+            ResponseUtil.badRequest(response, e.getMessage());
+        } catch (Exception e) {
+            logger.error("查询预算失败", e);
+            ResponseUtil.serverError(response, "查询预算失败");
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        try {
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader reader = request.getReader()) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb.append(line);
+                }
+            }
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> data = JsonUtil.fromJson(sb.toString(), Map.class);
+
+            Budget budget = parseBudget(data);
+
+            Budget created = budgetService.addBudget(budget);
+            ResponseUtil.success(response, "创建成功", created);
+        } catch (ValidationException e) {
+            ResponseUtil.badRequest(response, e.getMessage());
+        } catch (Exception e) {
+            logger.error("创建预算失败", e);
+            ResponseUtil.serverError(response, "创建预算失败");
+        }
+    }
+
+    @Override
+    protected void doPut(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        try {
+            String id = request.getParameter("id");
+            if (id == null || id.trim().isEmpty()) {
+                ResponseUtil.badRequest(response, "预算ID不能为空");
+                return;
+            }
+
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader reader = request.getReader()) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb.append(line);
+                }
+            }
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> data = JsonUtil.fromJson(sb.toString(), Map.class);
+
+            Budget budget = parseBudget(data);
+
+            Budget updated = budgetService.updateBudget(id, budget);
+            ResponseUtil.success(response, "更新成功", updated);
+        } catch (NotFoundException e) {
+            ResponseUtil.notFound(response, e.getMessage());
+        } catch (ValidationException e) {
+            ResponseUtil.badRequest(response, e.getMessage());
+        } catch (Exception e) {
+            logger.error("更新预算失败", e);
+            ResponseUtil.serverError(response, "更新预算失败");
+        }
+    }
+
+    @Override
+    protected void doDelete(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        try {
+            String id = request.getParameter("id");
+            if (id == null || id.trim().isEmpty()) {
+                ResponseUtil.badRequest(response, "预算ID不能为空");
+                return;
+            }
+
+            budgetService.deleteBudget(id);
+            ResponseUtil.success(response, "删除成功", null);
+        } catch (NotFoundException e) {
+            ResponseUtil.notFound(response, e.getMessage());
+        } catch (Exception e) {
+            logger.error("删除预算失败", e);
+            ResponseUtil.serverError(response, "删除预算失败");
+        }
+    }
+
+    private Budget parseBudget(Map<String, Object> data) {
+        Budget budget = new Budget();
+        budget.setYearMonth((String) data.get("yearMonth"));
+        budget.setCategory((String) data.get("category"));
+
+        Object limitAmountObj = data.get("limitAmount");
+        if (limitAmountObj != null) {
+            budget.setLimitAmount(new BigDecimal(limitAmountObj.toString()));
+        }
+
+        return budget;
+    }
+}
